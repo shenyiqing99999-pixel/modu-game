@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!-- 核心：移动端视口适配 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>燕城市公安局 · 刑事案件案卷管理系统 V3.2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei",SimSun,monospace;}
+body{background:#eef2f7;color:#1a202c;overflow-x:hidden;font-size:14px;}
+
+/* 顶部公安系统栏 - 移动端适配 */
+.top-bar{width:100%;height:50px;background:#0f3460;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#fff;position:sticky;top:0;z-index:100;}
+.police-logo{width:34px;height:34px;background:#fff;border-radius:50%;display:grid;place-items:center;color:#0f3460;font-weight:bold;font-size:16px;}
+.system-title{font-size:15px;font-weight:500;letter-spacing:1px;/* 移动端文字换行 */white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;}
+.top-info{font-size:12px;display:flex;gap:10px;/* 移动端缩小间距 */}
+
+/* 警衔升级条 - 移动端适配 */
+.rank-bar{width:100%;height:auto;/* 改为自适应高度 */background:#164b96;display:flex;flex-wrap:wrap;/* 换行 */align-items:center;padding:8px 10px;color:#fff;gap:8px;}
+.rank-name{font-weight:bold;font-size:14px;}
+.rank-exp{font-size:12px;}
+.rank-progress{width:100%;/* 移动端占满宽度 */height:8px;background:#0a2850;border-radius:4px;overflow:hidden;margin:5px 0;}
+.rank-bar-inner{height:100%;background:#ffc107;width:0%;transition:0.5s;}
+
+/* 导航 - 移动端适配 */
+.nav-bar{height:auto;/* 自适应高度 */background:#1e5cb3;display:flex;flex-wrap:wrap;/* 换行 */align-items:center;padding:5px 10px;gap:5px;}
+.nav-item{color:#fff;padding:8px 10px;/* 增大点击区域 */height:auto;line-height:normal;cursor:pointer;border-radius:4px;font-size:14px;}
+.nav-item.active{background:#eef2f7;color:#0f3460;}
+
+/* 布局 - 移动端改为纵向排列 */
+.container{display:flex;flex-direction:column;/* 移动端纵向 */width:100%;min-height:calc(100vh - 130px);}
+.left-menu{width:100%;/* 占满宽度 */background:#fff;border-right:none;border-bottom:1px solid #d0d7e3;padding:10px 0;margin-bottom:10px;}
+.menu-group{margin-bottom:8px;}
+.menu-title{padding:8px 12px;background:#f1f5fb;font-weight:bold;color:#0f3460;border-left:4px solid #164b96;font-size:14px;}
+.menu-item{padding:8px 12px;cursor:pointer;font-size:13px;}
+.menu-item:hover{background:#eef2f7;color:#164b96;}
+.menu-item.active{background:#dce8f9;color:#0f3460;font-weight:bold;}
+
+/* 主内容区 - 移动端适配 */
+.main{flex:1;padding:10px;background:#eef2f7;}
+.rule-box{background:#fff;border:1px solid #ffc107;border-left:4px solid #ffb300;padding:10px;margin-bottom:15px;}
+.rule-title{font-weight:bold;color:#cc7700;margin-bottom:6px;font-size:14px;}
+.rule-text{font-size:12px;line-height:1.7;}
+
+/* 案件卡片 - 移动端适配 */
+.case-card{background:#fff;border:1px solid #c8d4e3;border-radius:4px;margin-bottom:15px;}
+.case-head{padding:10px 12px;background:#f7f9fc;border-bottom:1px solid #e0e7f3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px;}
+.case-no{font-weight:bold;color:#0f3460;font-size:13px;}
+.case-tag{padding:3px 8px;border-radius:2px;font-size:12px;}
+.tag-open{background:#164b96;color:#fff;}
+.tag-lock{background:#999;color:#fff;}
+.tag-be{background:#a82020;color:#fff;}
+.case-body{padding:12px;}
+.case-desc{color:#444;line-height:1.6;margin-bottom:12px;font-size:13px;}
+.btn{background:#164b96;color:#fff;border:none;padding:8px 15px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:14px;/* 增大点击区域 */min-height:40px;width:100%;/* 按钮占满宽度 */margin:5px 0;}
+.btn:disabled{background:#b8c8e0;cursor:not-allowed;}
+.locked{opacity:0.55;pointer-events:none;}
+
+/* 互动区域 - 移动端适配 */
+.invest{display:none;margin-top:15px;padding-top:15px;border-top:1px dashed #ccd6e6;}
+.tip-box{background:#f1f5fb;border-left:3px solid #164b96;padding:8px 10px;margin:10px 0;color:#0f3460;font-style:italic;font-size:12px;}
+.scene-img{width:100%;/* 图片自适应 */max-width:100%;/* 取消最大宽度限制 */border:1px solid #ccd6e6;border-radius:4px;margin:8px 0;}
+.evidence-grid{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;justify-content:space-between;/* 均匀分布 */}
+.evidence{width:48%;/* 移动端每行2个 */height:80px;border:1px solid #b8c8e0;background:#f7f9fc;display:grid;place-items:center;text-align:center;padding:5px;cursor:pointer;font-size:12px;border-radius:4px;}
+.evidence.collected{border:2px solid #007836;background:#e8f5ee;}
+.record{border:1px solid #d0d7e3;margin:8px 0;border-radius:4px;}
+.record-head{padding:8px 10px;background:#f7f9fc;cursor:pointer;font-size:13px;}
+.record-body{padding:10px;display:none;font-size:12px;color:#444;line-height:1.6;}
+
+/* 监控时间轴 - 移动端适配 */
+.timeline{width:100%;height:40px;background:#eee;margin:12px 0;position:relative;border-radius:4px;}
+.drag{width:25px;/* 增大拖拽块 */height:40px;background:#164b96;position:absolute;top:0;left:0;cursor:ew-resize;/* 移动端触摸拖拽 */touch-action:none;/* 禁止默认触摸行为 */}
+
+/* 选项 - 移动端适配 */
+.options{display:flex;flex-direction:column;gap:8px;margin:15px 0;}
+.opt{padding:12px 10px;border:1px solid #c8d4e3;background:#f7f9fc;cursor:pointer;border-radius:4px;font-size:13px;}
+.opt:hover{background:#eef2f7;}
+.opt.correct{background:#007836;color:#fff;}
+.opt.wrong{background:#a82020;color:#fff;}
+.result{margin:8px 0;font-weight:bold;font-size:13px;}
+.success{color:#007836;}
+.error{color:#a82020;}
+.score{font-weight:bold;color:#164b96;margin:8px 0;font-size:13px;}
+
+/* 弹窗通用 - 移动端核心适配 */
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);/* 加深遮罩 */display:none;align-items:flex-start;/* 改为顶部开始，避免滚动问题 */justify-content:center;z-index:1000;padding:10px;overflow-y:auto;/* 弹窗内滚动 */}
+.modal-box{width:100%;/* 占满屏幕宽度 */max-width:100%;/* 取消最大宽度限制 */background:#fff;padding:15px;border-radius:8px;line-height:1.8;max-height:90vh;/* 适配手机高度 */overflow-y:auto;}
+.modal-title{font-size:16px;font-weight:bold;margin-bottom:12px;text-align:center;}
+.modal-be-title{color:#a82020;}
+.modal-btn{padding:10px 15px;background:#164b96;color:#fff;border:none;border-radius:4px;cursor:pointer;margin:5px 3px;font-size:14px;min-width:80px;}
+.modal-btn-danger{background:#a82020;}
+.modal-btn-success{background:#007836;}
+
+/* 触摸反馈优化 */
+.nav-item, .menu-item, .evidence, .record-head, .opt, .modal-btn, .btn{
+    -webkit-tap-highlight-color: transparent;/* 取消iOS点击高亮 */
+    tap-highlight-color: transparent;
+}
+
+/* 适配小屏手机 */
+@media screen and (max-width: 375px) {
+    .system-title{max-width:140px;font-size:14px;}
+    .top-info{font-size:11px;}
+    .evidence{height:70px;font-size:11px;}
+    .modal-title{font-size:15px;}
+}
+
+/* 适配大屏手机/平板 */
+@media screen and (min-width: 768px) {
+    .evidence{width:23%;/* 平板恢复4列 */}
+    .container{flex-direction:row;/* 平板恢复横向布局 */}
+    .left-menu{width:210px;border-right:1px solid #d0d7e3;border-bottom:none;}
+    .rank-progress{width:220px;/* 平板恢复原宽度 */}
+    .rank-bar{flex-wrap:nowrap;/* 平板不换行 */}
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部 -->
+<div class="top-bar">
+    <div style="display:flex;align-items:center;gap:8px;">
+        <div class="police-logo">警</div>
+        <div class="system-title">燕城市公安局 · 刑事案件案卷管理系统 V3.2</div>
+    </div>
+    <div class="top-info">
+        <span>警员：实习侦查员</span>
+        <span>单位：刑侦一大队</span>
+    </div>
+</div>
+
+<!-- 警衔升级 -->
+<div class="rank-bar">
+    <div>当前警衔：<span class="rank-name" id="rank">二级警员</span></div>
+    <div>办案积分：<span class="rank-exp" id="exp">0 / 100</span></div>
+    <div class="rank-progress">
+        <div class="rank-bar-inner" id="expBar"></div>
+    </div>
+    <div>下一等级：一级警员</div>
+</div>
+
+<!-- 顶部导航（全部可点击弹窗） -->
+<div class="nav-bar">
+    <div class="nav-item active" onclick="openModal('caseListModal')">在办案件</div>
+    <div class="nav-item" onclick="openModal('labModal')">物证中心</div>
+    <div class="nav-item" onclick="openModal('recordStorageModal')">讯问笔录</div>
+    <div class="nav-item" onclick="openModal('monitorModal')">监控调取</div>
+    <div class="nav-item" onclick="openModal('rankFileModal')">警衔晋升</div>
+</div>
+
+<div class="container">
+    <!-- 左侧菜单全部可点开弹窗 -->
+    <div class="left-menu">
+        <div class="menu-group">
+            <div class="menu-title">案件侦办</div>
+            <div class="menu-item active" onclick="openModal('caseListModal')">待侦案件</div>
+            <div class="menu-item" onclick="openModal('archiveApprovalModal')">已结案件</div>
+            <div class="menu-item" onclick="openModal('archiveApprovalModal')">案件审批</div>
+        </div>
+        <div class="menu-group">
+            <div class="menu-title">物证技术</div>
+            <div class="menu-item" onclick="openModal('sceneEvidenceModal')">现场勘查</div>
+            <div class="menu-item" onclick="openModal('labModal')">费渡实验室</div>
+            <div class="menu-item" onclick="openModal('clueMergeModal')">监控分析</div>
+        </div>
+        <div class="menu-group">
+            <div class="menu-title">审问系统</div>
+            <div class="menu-item" onclick="openModal('multiInterrogateModal')">嫌疑人讯问</div>
+            <div class="menu-item" onclick="openModal('multiInterrogateModal')">多分支对话</div>
+        </div>
+        <div class="menu-group">
+            <div class="menu-title">办案规范</div>
+            <div class="menu-item" onclick="openModal('criminalRuleModal')">刑侦条例</div>
+            <div class="menu-item" onclick="openModal('evidenceRuleModal')">证据规则</div>
+        </div>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="main">
+        <!-- 规章提示 -->
+        <div class="rule-box">
+            <div class="rule-title">【公安机关刑侦办案强制规范】</div>
+            <div class="rule-text">
+                1. 重证据、重调查研究，不轻信口供，必须形成完整证据链方可定案；<br>
+                2. 必须集齐全部物证、完成监控分析、审问笔录，方可进入最终答题；<br>
+                3. 案件逐级解锁，前案结案归档后方可查看下一案名称与卷宗；<br>
+                4. 高阶案件含悲剧结局，真相可还原，但遗憾不可逆转。
+            </div>
+        </div>
+
+        <!-- ========== 第一案：花田墓园抛尸案（完整） ========== -->
+        <div class="case-card" id="case1">
+            <div class="case-head">
+                <div class="case-no">案卷编号：YC-XZ-2026-0001 | 花田墓园抛尸案</div>
+                <span class="case-tag tag-open">可侦办</span>
+            </div>
+            <div class="case-body">
+                <div class="case-desc">
+                    燕城花田墓园发现一具男性尸体，死者为花田老板。现场无明显打斗痕迹，存在熟人作案嫌疑。
+                    主办：骆闻舟、陶然 | 顾问：费渡
+                </div>
+                <button class="btn" onclick="start(1)">开始现场勘查</button>
+
+                <div class="invest" id="inv1">
+                    <div class="tip-box">【骆闻舟】：先把现场物证全部收集，少一个都不能定案。</div>
+                    <img class="scene-img" src="https://picsum.photos/id/1036/800/420" alt="墓园现场实拍">
+                    <div style="margin:10px 0;font-weight:bold;">物证收集（必须全部点亮4件）</div>
+                    <div class="evidence-grid">
+                        <div class="evidence" onclick="get(this,1)">墓园泥土样本</div>
+                        <div class="evidence" onclick="get(this,1)">灰色外套白色纤维</div>
+                        <div class="evidence" onclick="get(this,1)">破损家庭合影碎片</div>
+                        <div class="evidence" onclick="get(this,1)">过滤嘴烟头</div>
+                    </div>
+
+                    <div class="tip-box">【费渡】：监控时间轴拖到15:00，捕捉死者与年轻男子争执画面。</div>
+                    <div>园区监控时间轴（拖拽滑块查看）</div>
+                    <div class="timeline"><div class="drag" id="drag1"></div></div>
+
+                    <div style="margin:10px 0;font-weight:bold;">讯问笔录（点击展开完整口供）</div>
+                    <div class="record">
+                        <div class="record-head" onclick="toggle(this)">笔录1：死者养子 王皓</div>
+                        <div class="record-body">我父亲执意卖掉全部花田，我多次与其争吵，当天独自前往墓园对峙，无任何人目击我离开。</div>
+                    </div>
+                    <div class="record">
+                        <div class="record-head" onclick="toggle(this)">笔录2：墓园管理员 张军</div>
+                        <div class="record-body">下午三点整，看见死者与一名清瘦、身穿灰色外套的年轻男子激烈争吵，男子离开后死者再也没有出现。</div>
+                    </div>
+
+                    <div class="tip-box">【系统强制提示】集齐全部4份物证后解锁嫌疑人判定答题</div>
+                    <div style="margin:15px 0;font-weight:bold;">综合全部线索锁定凶手</div>
+                    <div class="options">
+                        <div class="opt" onclick="ans(this,false,1)">A. 花卉行业商业对手</div>
+                        <div class="opt" onclick="ans(this,true,1)">B. 死者养子 王皓</div>
+                        <div class="opt" onclick="ans(this,false,1)">C. 墓园管理员 张军</div>
+                        <div class="opt" onclick="ans(this,false,1)">D. 随机流窜作案人员</div>
+                    </div>
+                    <div class="result" id="res1"></div>
+                    <div class="score" id="score1"></div>
+                    <button class="btn" id="submit1" disabled onclick="archive(1)">保存案卷 · 提交结案审批</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 第二案：玲珑阁会所杀人案（解锁后完整内容） ========== -->
+        <div class="case-card locked" id="case2">
+            <div class="case-head">
+                <div class="case-no">YC-XZ-2026-0002 | 【卷宗未解锁】</div>
+                <span class="case-tag tag-lock">已锁定</span>
+            </div>
+            <div class="case-body">
+                <div class="case-desc">完成第一案归档后自动解锁，高端私人会所密室杀人案，无外力闯入痕迹，熟人预谋作案。</div>
+                <button class="btn" disabled>无权限</button>
+                <div class="invest" id="inv2">
+                    <div class="tip-box">【费渡】完美密室本身就是凶手最大破绽，无痕现场全是提前策划。</div>
+                    <img class="scene-img" src="https://picsum.photos/id/1060/800/420" alt="玲珑阁密室现场实拍">
+                    <div style="margin:10px 0;font-weight:bold;">物证收集（4件全部采集）</div>
+                    <div class="evidence-grid">
+                        <div class="evidence" onclick="get(this,2)">红酒杯残留指纹</div>
+                        <div class="evidence" onclick="get(this,2)">地毯白色绒毛纤维</div>
+                        <div class="evidence" onclick="get(this,2)">会所消费记账单据</div>
+                        <div class="evidence" onclick="get(this,2)">窗台微量化妆品粉末</div>
+                    </div>
+
+                    <div class="tip-box">【骆闻舟】拖拽监控至20:45，可看见助理独自进入顶层包间。</div>
+                    <div>会所监控时间轴（拖拽滑块回放）</div>
+                    <div class="timeline"><div class="drag" id="drag2"></div></div>
+
+                    <div style="margin:10px 0;font-weight:bold;">多分支嫌疑人讯问笔录（点击展开）</div>
+                    <div class="record">
+                        <div class="record-head" onclick="toggle(this)">笔录1：会所当班经理</div>
+                        <div class="record-body">死者当晚单独预约顶层包间，全程无陪同人员，所有工作人员互相佐证不在场证明，门窗无撬动痕迹。</div>
+                    </div>
+                    <div class="record">
+                        <div class="record-head" onclick="toggle(this)">笔录2：死者商业合作伙伴</div>
+                        <div class="record-body">存在巨额土地项目纠纷，案发当日我在邻市出差，高铁、酒店记录均可佐证无作案时间。</div>
+                    </div>
+                    <div class="record">
+                        <div class="record-head" onclick="toggle(this)">笔录3：私人贴身助理 林溪</div>
+                        <div class="record-body">跟随死者多年，掌握全部灰色交易内幕，当日携带同款化妆品进入包间汇报工作。</div>
+                    </div>
+
+                    <div class="tip-box">【系统】集齐4份物证才能进行嫌疑人判定</div>
+                    <div style="margin:15px 0;font-weight:bold;">锁定密室杀人真凶</div>
+                    <div class="options">
+                        <div class="opt" onclick="ans(this,false,2)">A. 商业合作伙伴</div>
+                        <div class="opt" onclick="ans(this,true,2)">B. 私人贴身助理 林溪</div>
+                        <div class="opt" onclick="ans(this,false,2)">C. 会所工作人员</div>
+                        <div class="opt" onclick="ans(this,false,2)">D. 外部入室抢劫人员</div>
+                    </div>
+                    <div class="result" id="res2"></div>
+                    <div class="score" id="score2"></div>
+                    <button class="btn" id="submit2" disabled onclick="archive(2)">保存案卷 · 提交结案审批</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 第三案：燕城图书馆连环诱导自杀案（中度BE） ========== -->
+        <div class="case-card locked" id="case3">
+            <div class="case-head">
+                <div class="case-no">YC-XZ-2026-0003 | 【卷宗未解锁】</div>
+                <span class="case-tag tag-lock">已锁定</span>
+            </div>
+            <div class="case-body">
+                <div class="case-desc">第二案归档解锁，中度BE悲剧案件；多名青少年长期被精神操控轻生，凶手抓获但逝者无法挽回。</div>
+                <button class="btn" disabled>无权限</button>
+                <div class="invest" id="inv3">
+                    <div class="tip-box">【骆闻舟】我们能抓住幕后黑手还原真相，但那些少年再也回不来，是刑侦永久的遗憾。</div>
+                    <img class="scene-img" src="https://picsum.photos/id/1039/800/420" alt="老图书馆案发现场实拍">
+                    <div style="margin:10px 0;font-weight:bold;">物证收集（4件全部采集）</div>
+                    <div class="evidence-grid">
+                        <div class="evidence" onclick="get(this,3)">统一格式遗书原稿</div>
+                        <div class="evidence" onclick="get(this,3)">心理催眠书籍残页</div>
+                        <div class="evidence" onclick="get(this,3)">书架夹层录音U盘</div>
+                        <div class="evidence" onclick="get(this,3)">多名受害者共用钢笔</div>
+                    </div>
+
+                    <div class="tip-box">【费渡】拖拽监控至17:30，可见管理员长期单独约谈学生。</div>
+                    <div>图书馆监控时间轴（拖拽滑块回放）</div>
+                    <div class="timeline"><div class="drag" id="drag3"></div></div>
+
+                    <div style="margin:10px 0;font-weight:bold;">嫌疑人讯问笔录（点击展开）</div>
+                    <div class="record">
+                        <div class="record-head" onclick="toggle(this)">笔录1：退休图书馆管理员 杨正锋</div>
+                        <div class="record-body">我清楚这些孩子内心敏感自卑，长期单独谈心，利用心理暗示逐步摧毁他们的求生欲，诱导轻生。</div>
+                    </div>
+                    <div class="record">
+                        <div class="record-head" onclick="toggle(this)">笔录2：学校心理辅导老师</div>
+                        <div class="record-body">我仅在校内开展常规心理疏导，从未私下前往图书馆接触青少年群体。</div>
+                    </div>
+
+                    <div class="tip-box">【系统】集齐4份物证解锁最终判定</div>
+                    <div style="margin:15px 0;font-weight:bold;">锁定连环轻生幕后操控者</div>
+                    <div class="options">
+                        <div class="opt" onclick="ans(this,true,3)">A. 退休管理员 杨正锋</div>
+                        <div class="opt" onclick="ans(this,false,3)">B. 学校心理辅导老师</div>
+                        <div class="opt" onclick="ans(this,false,3)">C. 校外无关人员</div>
+                        <div class="opt" onclick="ans(this,false,3)">D. 受害者互相影响</div>
+                    </div>
+                    <div class="result" id="res3"></div>
+                    <div class="score" id="score3"></div>
+                    <button class="btn" id="submit3" disabled onclick="archive(3)">保存案卷 · 提交结案审批</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 第四案：范思远连环复仇布局案（终极重度BE） ========== -->
+        <div class="case-card locked" id="case4">
+            <div class="case-head">
+                <div class="case-no">YC-XZ-2026-0004 | 【卷宗未解锁】</div>
+                <span class="case-tag tag-be">终极BE案件</span>
+            </div>
+            <div class="case-body">
+                <div class="case-desc">第三案归档解锁，《默读》全书终极闭环悲剧；范思远数十年复仇布局，以恶制恶，所有悲剧根源全部串联，无圆满救赎。</div>
+                <button class="btn" disabled>无权限</button>
+                <div class="invest" id="inv4">
+                    <div class="tip-box">【费渡】当年公道无处讨要，有人坚守底线，有人坠入深渊，仇恨会吞噬所有人。</div>
+                    <img class="scene-img" src="https://picsum.photos/id/1048/800/420" alt="废弃老厂区最终现场实拍">
+                    <div style="margin:10px 0;font-weight:bold;">物证收集（4件全部采集）</div>
+                    <div class="evidence-grid">
+                        <div class="evidence" onclick="get(this,4)">陈年冤案卷宗复印件</div>
+                        <div class="evidence" onclick="get(this,4)">连环案件作案规划手稿</div>
+                        <div class="evidence" onclick="get(this,4)">受害者完整名单档案袋</div>
+                        <div class="evidence" onclick="get(this,4)">长期心理诊疗单据</div>
+                    </div>
+
+                    <div class="tip-box">【骆闻舟】拖拽监控至22:00，可见范思远独自出入废弃厂区。</div>
+                    <div>厂区外围监控时间轴（拖拽滑块回放）</div>
+                    <div class="timeline"><div class="drag" id="drag4"></div></div>
+
+                    <div style="margin:10px 0;font-weight:bold;">多分支审讯笔录（点击展开）</div>
+                    <div class="record">
+                        <div class="record-head" onclick="toggle(this)">笔录1：范思远 完整审讯记录</div>
+                        <div class="record-body">恩师当年蒙冤惨死，司法途径无法还给我公正，我只能亲手清算所有当年制造冤案、冷眼旁观之人，我从不后悔自己的选择。</div>
+                    </div>
+                    <div class="record">
+                        <div class="record-head" onclick="toggle(this)">笔录2：当年涉案渎职旧警员</div>
+                        <div class="record-body">多年前办案存在程序疏漏，但我从未想到会引发如此惨烈的连环报复，多条人命逝去，早已超出当年的过错。</div>
+                    </div>
+
+                    <div class="tip-box">【系统】集齐4份物证解锁最终判定</div>
+                    <div style="margin:15px 0;font-weight:bold;">连环惨案幕后总策划人</div>
+                    <div class="options">
+                        <div class="opt" onclick="ans(this,true,4)">A. 范思远</div>
+                        <div class="opt" onclick="ans(this,false,4)">B. 当年渎职旧警员</div>
+                        <div class="opt" onclick="ans(this,false,4)">C. 多名受害者家属</div>
+                        <div class="opt" onclick="ans(this,false,4)">D. 独立随机作案人员</div>
+                    </div>
+                    <div class="result" id="res4"></div>
+                    <div class="score" id="score4"></div>
+                    <button class="btn" id="submit4" disabled onclick="archive(4)">保存案卷 · 提交结案审批</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- BE结局弹窗 -->
+<div class="modal" id="beModal">
+    <div class="modal-box">
+        <div class="modal-title modal-be-title">【案件悲剧结局】</div>
+        <div id="beText"></div>
+        <button class="modal-btn modal-btn-danger" onclick="closeModal()">确认归档，留存遗憾</button>
+    </div>
+</div>
+
+<!-- 全菜单配套弹窗（全部可点击打开） -->
+<div class="modal" id="caseListModal">
+    <div class="modal-box">
+        <div class="modal-title">待侦案件台账 - 在办案件卷宗库</div>
+        <div style="white-space:pre-line;font-size:13px;">
+1. YC-XZ-2026-0001 花田墓园抛尸案 【可侦办】
+2. YC-XZ-2026-0002 玲珑阁会所杀人案 【未解锁】
+3. YC-XZ-2026-0003 图书馆连环自杀案 【未解锁】
+4. YC-XZ-2026-0004 范思远连环复仇案 【未解锁】
+
+规则：完成上一案结案审批，自动解锁下一案全部勘查、物证、笔录材料。
+        </div>
+        <button class="modal-btn" onclick="closeAllModal()">关闭台账</button>
+    </div>
+</div>
+<div class="modal" id="labModal">
+    <div class="modal-box">
+        <div class="modal-title">费渡物证技术实验室</div>
+        <div style="white-space:pre-line;font-size:13px;">
+实验室功能：
+1.微量痕迹比对：泥土、纤维、生物检材溯源匹配
+2.纸质物证鉴定：笔迹、油墨、纸张年份分析
+3.影音修复：监控模糊画面降噪还原
+4.线索合成：集齐单案全部物证自动生成完整证据链报告
+
+费渡提示：物证不会说谎，所有凶手刻意隐藏的破绽，仪器都会完整还原。
+        </div>
+        <button class="modal-btn" onclick="closeAllModal()">关闭实验室</button>
+    </div>
+</div>
+<div class="modal" id="recordStorageModal">
+    <div class="modal-box">
+        <div class="modal-title">讯问笔录存档管理系统</div>
+        <div style="white-space:pre-line;font-size:13px;">
+档案分类：
+1.被害人询问笔录
+2.嫌疑人审讯笔录（多分支对话完整存档）
+3.证人旁证询问记录
+4.辨认、指认同步录音录像台账
+
+管理规则：笔录归档后不可修改，可随时调取用于案件推理。
+        </div>
+        <button class="modal-btn" onclick="closeAllModal()">关闭笔录库</button>
+    </div>
+</div>
+<div class="modal" id="monitorModal">
+    <div class="modal-box">
+        <div class="modal-title">全域监控录像调取系统</div>
+        <div style="white-space:pre-line;font-size:13px;">
+调取权限说明：
+1.墓园、会所、图书馆、厂区四类监控可按案件编号调取
+2.支持时间轴拖拽回放、关键帧截图存入物证台账
+3.监控录像属涉密视听资料，禁止拷贝、外传
+
+操作流程：选择案件 → 加载录像 → 拖拽滑块定位案发时段 → 截图存档
+        </div>
+        <button class="modal-btn" onclick="closeAllModal()">关闭监控系统</button>
+    </div>
+</div>
+<div class="modal" id="rankFileModal">
+    <div class="modal-box">
+        <div class="modal-title">警员警衔职级电子档案</div>
+        <div id="rankFileText" style="white-space:pre-line;font-size:13px;">
+当前警员档案：
+姓名：实习侦查员
+单位：燕城市公安局刑侦一大队
+当前警衔：二级警员
+累计办案积分：0
+晋升进度：0/100
+职级序列：二级警员→一级警员→三级警司→二级警司→一级警司→三级警督
+
+晋升规则：每完整侦破一案发放100办案积分，积分达标自动晋升警衔。
+        </div>
+        <button class="modal-btn" onclick="closeAllModal()">关闭职级档案</button>
+    </div>
+</div>
+<div class="modal" id="archiveApprovalModal">
+    <div class="modal-box">
+        <div class="modal-title">案件结案归档审批中心</div>
+        <div style="white-space:pre-line;font-size:13px;">
+结案审批流程：
+1.完成现场勘查、全部物证采集、监控查阅、嫌疑人讯问
+2.锁定正确嫌疑人，侦查评分100分
+3.提交侦查结论，等待大队审批
+4.审批通过自动归档卷宗，解锁下一案权限，发放办案积分
+        </div>
+        <button class="modal-btn" onclick="closeAllModal()">关闭审批窗口</button>
+    </div>
+</div>
+<div class="modal" id="sceneEvidenceModal">
+    <div class="modal-box">
+        <div class="modal-title">现场物证采集规范平台</div>
+        <div style="white-space:pre-line;font-size:13px;">
+物证采集标准流程：
+1.固定现场影像，划定勘查区域
+2.分类提取微量物证，密封装入证物袋
+3.登记物证编号、提取时间、提取位置
+4.移交费渡实验室做理化鉴定
+5.缺少任意物证无法合成完整线索链，禁止进入嫌疑人判定环节
+        </div>
+        <button class="modal-btn" onclick="closeAllModal()">关闭采集规范</button>
+    </div>
+</div>
+<div class="modal" id="clueMergeModal">
+    <div class="modal-box">
+        <div class="modal-title">线索合成分析引擎</div>
+        <div style="white-space:pre-line;font-size:13px;">
+线索合成规则：
+1.必须集齐本案件全部4项物证方可启动合成
+2.自动关联监控画面、嫌疑人笔录、现场痕迹
+3.生成完整证据链报告，标注嫌疑人矛盾口供
+4.报告解锁最终嫌疑人答题界面
+        </div>
+        <button class="modal-btn" onclick="closeAllModal()">关闭线索分析系统</button>
+    </div>
+</div>
+<div class="modal" id="multiInterrogateModal">
+    <div class="modal-box">
+        <div class="modal-title">多分支嫌疑人讯问系统</div>
+        <div style="white-space:pre-line;font-size:13px;">
+审讯功能说明：
+1.多对话分支，不同提问获得不同口供线索
+2.记录嫌疑人情绪变化、矛盾证词
+3.口供自动存入笔录归档库，永久留存
+审讯规范：严禁刑讯逼供，所有问话全程录音录像存档。
+        </div>
+        <button class="modal-btn" onclick="closeAllModal()">关闭讯问系统</button>
+    </div>
+</div>
+<div class="modal" id="criminalRuleModal">
+    <div class="modal-box">
+        <div class="modal-title">公安机关刑侦办案条例全文</div>
+        <div style="white-space:pre-line;font-size:13px;">
+1.办理刑事案件，应当重证据，重调查研究，不轻信口供。
+2.侦查人员必须依照法定程序，收集能够证实犯罪嫌疑人有罪或者无罪、情节轻重的各类证据。
+3.严禁刑讯逼供和以威胁、引诱、欺骗等非法方法收集证据。
+4.涉密证据严格保密，案件逐级办理，前案办结后方可开展下一案件侦查。
+        </div>
+        <button class="modal-btn" onclick="closeAllModal()">关闭条例查阅窗口</button>
+    </div>
+</div>
+<div class="modal" id="evidenceRuleModal">
+    <div class="modal-box">
+        <div class="modal-title">刑事证据收集与固定规范</div>
+        <div style="white-space:pre-line;font-size:13px;">
+一、物证收集规范
+1.现场物证原地拍照固定，密封封装，标注编号、提取地点、时间。
+2.微量痕迹、纤维、泥土、生物检材单独存放，避免交叉污染。
+二、言词证据规范
+讯问、询问笔录必须由被讯问人核对签字，涂改处捺手印；孤证不能定案。
+三、视听资料规范
+监控录像完整保存原始文件，不得剪辑修改，截图留存原始时间戳。
+        </div>
+        <button class="modal-btn" onclick="closeAllModal()">关闭证据规范窗口</button>
+    </div>
+</div>
+
+<script>
+    // 警衔系统
+    const ranks = ["二级警员","一级警员","三级警司","二级警司","一级警司","三级警督"];
+    const exps = [0,100,240,400,580,780];
+    let rankIdx = 0;
+    let exp = 0;
+    let collected = [0,0,0,0];
+    let answered = [false,false,false,false];
+
+    // 弹窗通用开关
+    function openModal(id){
+        document.getElementById(id).style.display = "flex";
+        // 移动端弹窗滚动优化
+        document.getElementById(id).scrollTop = 0;
+    }
+    function closeAllModal(){
+        document.querySelectorAll(".modal").forEach(m=>{
+            m.style.display = "none";
+        });
+    }
+
+    // 开始案件勘查面板
+    function start(id){
+        document.getElementById(`inv${id}`).style.display = "block";
+        // 移动端自动滚动到勘查区域
+        document.getElementById(`inv${id}`).scrollIntoView({behavior:"smooth", block:"start"});
+    }
+
+    // 收集物证
+    function get(el,id){
+        if(!el.classList.contains("collected")){
+            el.classList.add("collected");
+            collected[id-1]++;
+            // 移动端适配alert样式（可选：替换为自定义弹窗）
+            alert(`已收集物证：${collected[id-1]}/4`);
+        }
+    }
+
+    // 展开/折叠笔录
+    function toggle(el){
+        const b = el.nextElementSibling;
+        b.style.display = b.style.display == "block" ? "none" : "block";
+    }
+
+    // 答题校验（必须集齐4件物证才能选择答案）
+    function ans(el,isCorrect,id){
+        if(collected[id-1]<4){
+            alert("办案规范警告：请先收集全部4份现场物证，合成完整线索链后再进行嫌疑人判定！");
+            return;
+        }
+        const opts = document.querySelectorAll(`#inv${id} .opt`);
+        opts.forEach(o=>o.classList.remove("correct","wrong"));
+        const res = document.getElementById(`res${id}`);
+        const score = document.getElementById(`score${id}`);
+        const btn = document.getElementById(`submit${id}`);
+
+        if(isCorrect){
+            el.classList.add("correct");
+            res.innerText = "✅ 侦查结论与全部物证、监控、笔录线索完全印证，证据链完整，符合刑侦定案标准。";
+            res.className = "result success";
+            score.innerText = "案件侦查评分：100分（完美破案，全额办案积分发放）";
+            btn.disabled = false;
+            answered[id-1] = true;
+        }else{
+            el.classList.add("wrong");
+            res.innerText = "❌ 侦查结论与现有物证、监控线索冲突，主观推断不符合办案规范，请重新梳理全部证据。";
+            res.className = "result error";
+            score.innerText = "案件侦查评分：0分（侦查错误，无法申请结案）";
+        }
+    }
+
+    // 提交结案 + 解锁下一案 + 触发BE剧情
+    function archive(id){
+        if(!answered[id-1]) return;
+        addExp(100);
+
+        if(id == 1){
+            unlock(2,"玲珑阁会所杀人案","燕城高端私人会所密室杀人，门窗无撬动痕迹，无监控外人出入记录，熟人精准预谋杀人，牵扯燕城上层灰色利益链条。");
+        }
+        if(id == 2){
+            unlock(3,"燕城图书馆连环诱导自杀案","燕城老图书馆连续多起青少年轻生案件，全部死者留下统一格式遗书，幕后人员长期精神操控诱导悲剧，真相大白但逝者无法挽回。",true);
+        }
+        if(id == 3){
+            unlock(4,"范思远连环布局案（终极BE）","全书所有悲剧根源闭环案件，范思远因恩师蒙冤离世，数十年策划连环复仇，以杀戮清算当年渎职人员，善恶循环无圆满救赎。",true);
+        }
+        alert(`第${id}号卷宗已成功结案归档！办案积分已发放，下一案卷宗权限自动解锁！`);
+    }
+
+    // 解锁案件并渲染完整交互内容
+    function unlock(id,name,desc,isBE=false){
+        const c = document.getElementById(`case${id}`);
+        c.classList.remove("locked");
+        c.querySelector(".case-no").innerText = `YC-XZ-2026-000${id} | ${name}`;
+        c.querySelector(".case-desc").innerText = desc;
+        c.querySelector(".btn").disabled = false;
+        c.querySelector(".btn").innerText = "开始现场勘查";
+        // 移动端滚动到解锁的案件
+        c.scrollIntoView({behavior:"smooth", block:"start"});
+
+        // BE剧情弹窗
+        if(isBE){
+            if(id===3){
+                document.getElementById("beText").innerText = `【第三案·图书馆连环自杀案 中度BE悲剧】
+你完整采集全部物证、调取监控、梳理全部嫌疑人笔录，成功锁定幕后操控的退休管理员。
+法律可以制裁凶手，还原全部心理操控作案证据，但十几名少年的生命永远定格在图书馆黄昏。
+刑侦能带来正义，却永远无法抹去已经发生的悲剧，这是每一名一线侦查员必须背负的遗憾。
+——《默读》原著核心立意：正义从不缺席，但遗憾永不消散。`;
+            }
+            if(id===4){
+                document.getElementById("beText").innerText = `【第四案·范思远连环布局案 终极闭环BE】
+串联前三案所有隐藏线索，你完整还原范思远数十年复仇大局。
+当年冤案无人平反，正规司法渠道失效，他选择化身深渊，以杀戮审判所有加害者与冷眼旁观者。
+最终凶手落网，陈年冤案得以昭雪，但无数破碎家庭、逝去生命无法复原。
+费渡挣扎于自身黑暗血脉，骆闻舟负重坚守人间微光，众生皆有执念，世间从无圆满救赎。
+默读世间所有人的苦难，却无力改写早已注定的悲剧。`;
+            }
+            openModal('beModal');
+        }
+    }
+
+    // 增加办案积分、自动警衔晋升
+    function addExp(num){
+        exp += num;
+        // 判断晋升
+        if(rankIdx+1 < ranks.length && exp >= exps[rankIdx+1]){
+            rankIdx++;
+            document.getElementById("rank").innerText = ranks[rankIdx];
+            alert(`恭喜！警衔晋升为【${ranks[rankIdx]}】，职级档案自动更新！`);
+        }
+        // 更新界面积分与进度条
+        const nextExp = exps[rankIdx+1] ?? "已满级";
+        document.getElementById("exp").innerText = `${exp} / ${nextExp}`;
+        if(exps[rankIdx+1]){
+            let totalGap = exps[rankIdx+1] - exps[rankIdx];
+            let nowGap = exp - exps[rankIdx];
+            let percent = Math.min(100, (nowGap / totalGap) * 100);
+            document.getElementById("expBar").style.width = percent + "%";
+        }else{
+            document.getElementById("expBar").style.width = "100%";
+        }
+        // 更新职级档案弹窗文字
+        document.getElementById("rankFileText").innerText = `当前警员档案：
+姓名：实习侦查员
+单位：燕城市公安局刑侦一大队
+当前警衔：${ranks[rankIdx]}
+累计办案积分：${exp}
+晋升进度：${exp}/${exps[rankIdx+1]||'MAX'}
+职级序列：二级警员→一级警员→三级警司→二级警司→一级警司→三级警督
+
+晋升规则：每完整侦破一案发放100办案积分，积分达标自动晋升警衔。`;
+    }
+
+    // 关闭BE弹窗
+    function closeModal(){
+        document.getElementById("beModal").style.display = "none";
+    }
+
+    // 监控拖拽交互逻辑（适配移动端触摸）
+    document.querySelectorAll(".drag").forEach(drag=>{
+        // 鼠标拖拽
+        drag.onmousedown = handleDragStart;
+        // 触摸拖拽（移动端核心）
+        drag.ontouchstart = function(e){
+            e.preventDefault(); // 阻止默认触摸行为
+            const touch = e.touches[0];
+            // 模拟鼠标事件
+            const mouseEvent = new MouseEvent('mousedown', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            this.dispatchEvent(mouseEvent);
+        };
+    });
+
+    function handleDragStart(e){
+        e.preventDefault();
+        const drag = this;
+        const parent = drag.parentElement;
+        const maxX = parent.clientWidth - drag.offsetWidth;
+
+        function move(e){
+            // 兼容鼠标和触摸
+            let clientX = e.clientX || (e.touches && e.touches[0].clientX);
+            if(!clientX) return;
+            
+            let x = clientX - parent.getBoundingClientRect().left - drag.offsetWidth/2;
+            x = Math.max(0, Math.min(maxX, x));
+            drag.style.left = x + "px";
+        }
+
+        function up(){
+            document.removeEventListener("mousemove", move);
+            document.removeEventListener("mouseup", up);
+            // 移除触摸事件监听
+            document.removeEventListener("touchmove", move);
+            document.removeEventListener("touchend", up);
+        }
+
+        // 绑定鼠标事件
+        document.addEventListener("mousemove", move);
+        document.addEventListener("mouseup", up);
+        // 绑定触摸事件
+        document.addEventListener("touchmove", move);
+        document.addEventListener("touchend", up);
+    }
+</script>
+</body>
+</html>
